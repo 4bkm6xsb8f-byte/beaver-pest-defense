@@ -1,5 +1,9 @@
 # Shipping Log
 
+## 2026-12-23 (re-check)
+
+Re-ran ship-check same day, after the prior run's fixes (`3023460`, `6e936f3`) had already deployed. No code or doc changes since then — tree clean at `6e936f3`, deploy run `51238069523` green. Re-verified: `next build` clean, `npm audit` still shows the same 5 transitive/build-time advisories (unchanged, still flagged, no client-side exposure), no secrets, live homepage confirmed serving phone `262-933-1709` and the corrected hours ("Mon–Fri 7am–7pm, Sat 8am–5pm" in the contact section, matching the footer/JSON-LD), `robots.txt` and `sitemap.xml` both 200. No new issues found; nothing to fix or commit for this pass.
+
 ## 2026-12-23
 
 **Status table**
