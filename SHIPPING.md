@@ -1,5 +1,25 @@
 # Shipping Log
 
+## 2026-12-23 (iPhone viewport check)
+
+Checked the live site at iPhone width (390×844) per request: hero, Properties grid, footer, and a landing page (`/healthcare-pest-control/`) all rendered cleanly with no overlap or regressions. Found a real bug in the mobile nav drawer: tapping any link inside the drawer (Why Us / Services / Properties / Contact, plus the "Get a Free Quote" CTA) updated the URL hash and closed the drawer, but the page stayed scrolled at the top instead of jumping to the target section.
+
+**Root cause:** `components/Navbar.tsx` relied on the browser's native smooth-scroll anchor navigation (`html { scroll-behavior: smooth }` in `app/globals.css`) while simultaneously closing the drawer via a React state update on the same click. Closing the drawer reflows the page mid-scroll-animation, which canceled the in-flight scroll — the drawer collapsed but the viewport never reached the section.
+
+**Fix (`ae9f527`):** each mobile nav link now calls `preventDefault()`, closes the drawer, waits two `requestAnimationFrame`s for that layout to settle, then scrolls to the target with `scrollIntoView` and updates the URL via `history.pushState`. Verified locally and live at 390×844: all four nav links and the "Get a Free Quote" CTA now land on the correct section with the hash updated correctly.
+
+**Status table**
+
+| Check/Target | Status | Deployed version | Verified at | Notes |
+|---|---|---|---|---|
+| Mobile nav drawer scroll | fixed | `ae9f527` | 2026-12-23 | All 5 drawer links (4 nav + CTA) now scroll to their section instead of staying at the top. |
+| Responsive layout (iPhone 390×844) | pass | `ae9f527` | 2026-12-23 | Hero, Properties grid, footer, and a landing page (healthcare) all confirmed clean. |
+| Lint / Build | pass | `ae9f527` | 2026-12-23 | Same 5 pre-existing `<img>` warnings, 0 errors. |
+| Deploy | pass | `ae9f527` | 2026-12-23 | Workflow run `158586106897` succeeded. |
+| Live verification | pass | `ae9f527` | 2026-12-23 | Confirmed live at 390×844: drawer links scroll correctly (smooth-scroll takes ~1-2s to complete over the long distance — an initial screenshot taken too early looked like a failure but the scroll was still animating). |
+
+**Rollback:** previous commit `b472fd0`. `git revert ae9f527 && git push`.
+
 ## 2026-12-23 (tablet viewport check)
 
 Checked the live site at mobile, tablet (768px), and 1024/1280px desktop widths per request. Mobile and desktop both looked clean. Found a real bug at tablet width: `components/PropertyTypes.tsx`'s property-type grid jumped straight from 3 to 7 columns at the `sm` breakpoint (640px), but at `md` (768px) the container is only 2/3 width (text column + this grid split the section), leaving each of the 7 columns only ~53px wide with the gap effectively swallowed — adjacent labels ("DISTRIBUTION" / "MEDICAL &", "FACILITIES" / "RESTAURANTS") visually ran together with no readable gap.
