@@ -22,6 +22,19 @@ export default function Navbar() {
     return () => window.removeEventListener("scroll", onScroll);
   }, []);
 
+  const handleMobileNavClick = (e: React.MouseEvent<HTMLAnchorElement>, href: string) => {
+    e.preventDefault();
+    setOpen(false);
+    // Closing the drawer reflows the page; wait for that layout to settle
+    // before scrolling, otherwise the in-flight smooth scroll gets undone.
+    requestAnimationFrame(() => {
+      requestAnimationFrame(() => {
+        document.querySelector(href)?.scrollIntoView({ behavior: "smooth", block: "start" });
+        history.pushState(null, "", href);
+      });
+    });
+  };
+
   return (
     <header
       className={`fixed inset-x-0 top-0 z-50 transition-all duration-300 ${
@@ -91,7 +104,7 @@ export default function Navbar() {
               <li key={link.href}>
                 <a
                   href={link.href}
-                  onClick={() => setOpen(false)}
+                  onClick={(e) => handleMobileNavClick(e, link.href)}
                   className="block font-display font-bold text-lg uppercase tracking-widest text-brand-silver hover:text-brand-lime transition-colors"
                 >
                   {link.label}
@@ -101,6 +114,7 @@ export default function Navbar() {
             <li>
               <a
                 href="#contact"
+                onClick={(e) => handleMobileNavClick(e, "#contact")}
                 className="flex items-center justify-center bg-brand-lime text-brand-black font-display font-black text-sm tracking-wider uppercase py-3 mt-2"
               >
                 Get a Free Quote
