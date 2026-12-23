@@ -31,7 +31,7 @@ export default function PropertyTypes() {
           </div>
 
           <div className="md:col-span-2">
-            <ul className="grid grid-cols-3 sm:grid-cols-7 gap-4">
+            <ul className="grid grid-cols-3 sm:grid-cols-4 lg:grid-cols-7 gap-4">
               {PROPERTIES.map((p) => (
                 <li
                   key={p.label}
