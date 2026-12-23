@@ -96,7 +96,7 @@ export default function ContactCTA() {
 
               <ContactRow icon={<ClockIcon />} label="Hours">
                 <p className="font-sans text-brand-silver text-sm">
-                  Mon–Sat 7am–7pm · Emergency service available
+                  Mon–Fri 7am–7pm, Sat 8am–5pm · Emergency service available
                 </p>
               </ContactRow>
 
