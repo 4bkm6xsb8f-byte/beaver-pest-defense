@@ -1,5 +1,22 @@
 # Shipping Log
 
+## 2026-12-23 (tablet viewport check)
+
+Checked the live site at mobile, tablet (768px), and 1024/1280px desktop widths per request. Mobile and desktop both looked clean. Found a real bug at tablet width: `components/PropertyTypes.tsx`'s property-type grid jumped straight from 3 to 7 columns at the `sm` breakpoint (640px), but at `md` (768px) the container is only 2/3 width (text column + this grid split the section), leaving each of the 7 columns only ~53px wide with the gap effectively swallowed — adjacent labels ("DISTRIBUTION" / "MEDICAL &", "FACILITIES" / "RESTAURANTS") visually ran together with no readable gap.
+
+**Fix (`c456522`):** added an intermediate `sm:grid-cols-4` step, moving the jump to 7 columns to `lg:` (1024px+) where there's enough width. Verified locally and live at 768px (clean 4-col/2-row layout now), 1024px and 1280px (unchanged 7-col layout, still spacious) — no regression at any breakpoint. Lint and build clean.
+
+**Status table**
+
+| Check/Target | Status | Deployed version | Verified at | Notes |
+|---|---|---|---|---|
+| Responsive layout (mobile/tablet/desktop) | fixed | `c456522` | 2026-12-23 | Tablet-width Properties grid overlap fixed; mobile nav drawer, hero, services, contact form all confirmed clean at 375px, 768px, 1024px, 1280px. |
+| Lint / Build | pass | `c456522` | 2026-12-23 | Same 5 pre-existing `<img>` warnings, 0 errors. |
+| Deploy | pass | `c456522` | 2026-12-23 | Workflow run `158577610932` succeeded. |
+| Live verification | pass | `c456522` | 2026-12-23 | Confirmed live at 768px: Properties grid now wraps cleanly 4-then-3 across two rows with readable gaps. |
+
+**Rollback:** previous commit `1a0c816`. `git revert c456522 && git push`.
+
 ## 2026-12-23 (Next.js 16 upgrade)
 
 Upgraded `next` 15.5.26 → 16.5.3 (react/react-dom/@types bumped to matching 19.3.x) to clear the last 2 npm audit advisories (both PostCSS, bundled inside `next`'s own `node_modules`) flagged in the earlier run today. `npm audit` now reports **0 vulnerabilities**, down from 5.
